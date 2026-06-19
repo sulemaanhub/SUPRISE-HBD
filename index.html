@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎂 Birthday Surprise 🎂</title>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Segoe UI',sans-serif;
+}
+
+body{
+height:100vh;
+overflow:hidden;
+display:flex;
+justify-content:center;
+align-items:center;
+background:#050816;
+}
+
+/* PREMIUM BLUE BACKGROUND LAYERS */
+body::before{
+content:"";
+position:absolute;
+inset:0;
+background:
+radial-gradient(circle at 20% 20%, #1e90ff55, transparent 40%),
+radial-gradient(circle at 80% 70%, #00c6ff55, transparent 45%),
+linear-gradient(180deg,#050816,#02030a);
+z-index:-3;
+}
+
+/* floating glow */
+body::after{
+content:"";
+position:absolute;
+width:500px;
+height:500px;
+background:#1e90ff;
+filter:blur(140px);
+top:-150px;
+left:-150px;
+opacity:0.35;
+animation:floatGlow 12s infinite alternate;
+z-index:-2;
+}
+
+@keyframes floatGlow{
+from{transform:translate(0,0) scale(1);}
+to{transform:translate(120px,80px) scale(1.25);}
+}
+
+/* CARD */
+.card{
+width:92%;
+max-width:850px;
+padding:36px;
+border-radius:28px;
+background:rgba(255,255,255,0.05);
+backdrop-filter:blur(22px);
+border:1px solid rgba(0,198,255,0.25);
+box-shadow:
+0 0 50px rgba(0,140,255,0.25),
+inset 0 0 30px rgba(255,255,255,0.02);
+text-align:center;
+color:#eaf6ff;
+animation:cardIn 0.8s ease;
+}
+
+@keyframes cardIn{
+from{transform:scale(0.92);opacity:0;}
+to{transform:scale(1);opacity:1;}
+}
+
+/* HEADINGS */
+h1{
+font-size:38px;
+text-shadow:0 0 20px rgba(0,191,255,0.8);
+}
+
+h2,h3{
+margin-top:12px;
+color:#bfe9ff;
+}
+
+/* INPUT */
+input{
+padding:14px;
+border-radius:14px;
+border:1px solid rgba(0,198,255,0.4);
+background:rgba(255,255,255,0.07);
+color:white;
+outline:none;
+transition:0.3s;
+}
+
+input:focus{
+box-shadow:0 0 18px #00c6ff;
+transform:scale(1.02);
+}
+
+/* BUTTONS */
+button{
+padding:12px 28px;
+border-radius:14px;
+border:none;
+cursor:pointer;
+margin:10px;
+font-size:16px;
+position:relative;
+overflow:hidden;
+transition:0.25s;
+}
+
+/* hover glow */
+button:hover{
+transform:translateY(-3px);
+box-shadow:0 0 25px rgba(0,198,255,0.6);
+}
+
+/* ripple */
+button::after{
+content:"";
+position:absolute;
+width:0;
+height:0;
+background:rgba(255,255,255,0.25);
+border-radius:50%;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+transition:0.4s;
+}
+
+button:active::after{
+width:220px;
+height:220px;
+}
+
+.continue{
+background:linear-gradient(135deg,#0077ff,#00c6ff);
+color:white;
+}
+
+.yes{
+background:linear-gradient(135deg,#00c6ff,#0077ff);
+color:white;
+}
+
+.no{
+background:linear-gradient(135deg,#ff416c,#ff4b2b);
+color:white;
+position:absolute;
+}
+
+/* PAGE TRANSITIONS */
+#question,#giftPage,#surprisePage{
+display:none;
+animation:fadeUp 0.6s ease;
+}
+
+@keyframes fadeUp{
+from{opacity:0;transform:translateY(20px);}
+to{opacity:1;transform:translateY(0);}
+}
+
+/* PHOTO */
+.photo{
+width:200px;
+height:200px;
+object-fit:cover;
+border-radius:22px;
+border:2px solid rgba(0,198,255,0.5);
+margin:15px auto;
+box-shadow:0 0 30px rgba(0,198,255,0.4);
+}
+
+/* GIFT */
+.gift{
+font-size:130px;
+animation:bounce 1.3s infinite;
+cursor:pointer;
+filter:drop-shadow(0 0 12px #00c6ff);
+}
+
+@keyframes bounce{
+50%{transform:translateY(-20px);}
+}
+
+/* TEXT */
+#typing{
+font-size:18px;
+min-height:120px;
+color:#d7f2ff;
+line-height:1.7;
+}
+
+/* HEARTS */
+.heart{
+position:absolute;
+color:#00c6ff;
+animation:float 7s linear infinite;
+font-size:16px;
+opacity:0.85;
+}
+
+@keyframes float{
+from{transform:translateY(100vh);}
+to{transform:translateY(-120px);opacity:0;}
+}
+
+canvas{
+position:fixed;
+top:0;
+left:0;
+pointer-events:none;
+}
+</style>
+</head>
+
+<body>
+
+<audio id="music" loop>
+<source src="haareya.aac">
+</audio>
+
+<canvas id="confetti"></canvas>
+
+<div class="card">
+
+<!-- DOB -->
+<div id="dobPage">
+<h1>🎂 Unlock Surprise 🎂</h1>
+<h3>Enter Your Date Of Birth</h3>
+<br>
+<input type="date" id="dob">
+<br><br>
+<button class="continue" onclick="start()">Continue ✨</button>
+</div>
+
+<!-- QUESTION -->
+<div id="question">
+<h1>🎉 Birthday Star 🎉</h1>
+
+<img class="photo" src="sulemaan.jpeg">
+
+<h2 id="ageText"></h2>
+
+<h3>In the upper Pic u are seeing sharukh khan.Now tell me.ARE YOU GAY?</h3>
+
+<button class="yes" onclick="openGift()">Yes 💙</button>
+<button class="no" id="noBtn">No 😏</button>
+</div>
+
+<!-- GIFT -->
+<div id="giftPage">
+<h1>🎁 Open Gift 🎁</h1>
+<div class="gift" onclick="showSurprise()">🎁</div>
+</div>
+
+<!-- SURPRISE -->
+<div id="surprisePage">
+<h1>🎉 HAPPY BIRTHDAY 🎉</h1>
+
+<div id="typing"></div>
+
+<img class="photo" src="gowtham.jpeg">
+
+<div style="margin-top:15px;color:#bfe9ff;">
+💙 You are special. Wishing you success, love & infinite happiness ✨
+</div>
+</div>
+
+</div>
+
+<script>
+
+document.addEventListener("click",()=>{
+document.getElementById("music").play().catch(()=>{});
+},{once:true});
+
+// AGE
+function start(){
+let dob=document.getElementById("dob").value;
+if(!dob){alert("Enter DOB 🎂");return;}
+
+let b=new Date(dob);
+let t=new Date();
+let age=t.getFullYear()-b.getFullYear();
+
+let m=t.getMonth()-b.getMonth();
+if(m<0 || (m===0 && t.getDate()<b.getDate())) age--;
+
+document.getElementById("ageText").innerHTML=
+`🎂 You are ${age} years old today! ✨`;
+
+document.getElementById("dobPage").style.display="none";
+document.getElementById("question").style.display="block";
+}
+
+// NO BUTTON MOVE
+const noBtn=document.getElementById("noBtn");
+
+function move(){
+noBtn.style.left=Math.random()*(window.innerWidth-150)+"px";
+noBtn.style.top=Math.random()*(window.innerHeight-100)+"px";
+}
+
+noBtn.addEventListener("mouseover",move);
+noBtn.addEventListener("touchstart",move);
+
+// HEARTS
+setInterval(()=>{
+let h=document.createElement("div");
+h.className="heart";
+h.innerHTML="💙";
+h.style.left=Math.random()*100+"vw";
+document.body.appendChild(h);
+setTimeout(()=>h.remove(),7000);
+},280);
+
+// NAVIGATION
+function openGift(){
+document.getElementById("question").style.display="none";
+document.getElementById("giftPage").style.display="block";
+}
+
+function showSurprise(){
+document.getElementById("giftPage").style.display="none";
+document.getElementById("surprisePage").style.display="block";
+
+confetti();
+
+let msg="🎂 Happy Birthday! 💙 You are special and deserve endless happiness ✨";
+let i=0;
+
+function type(){
+if(i<msg.length){
+document.getElementById("typing").innerHTML+=msg[i++];
+setTimeout(type,40);
+}
+}
+type();
+}
+
+// CONFETTI
+function confetti(){
+const c=document.getElementById("confetti");
+const ctx=c.getContext("2d");
+
+c.width=window.innerWidth;
+c.height=window.innerHeight;
+
+let arr=[];
+
+for(let i=0;i<250;i++){
+arr.push({
+x:Math.random()*c.width,
+y:Math.random()*c.height,
+r:Math.random()*6+2,
+color:`hsl(${Math.random()*360},100%,50%)`,
+speed:Math.random()*3+1
+});
+}
+
+function draw(){
+ctx.clearRect(0,0,c.width,c.height);
+
+arr.forEach(p=>{
+ctx.beginPath();
+ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+ctx.fillStyle=p.color;
+ctx.fill();
+p.y+=p.speed;
+if(p.y>c.height)p.y=-10;
+});
+
+requestAnimationFrame(draw);
+}
+draw();
+}
+
+</script>
+
+</body>
+</html>
